@@ -24,7 +24,7 @@ public class Main {
                     viewAssignments();
                     break;
                 case "3":
-                    System.out.println("Mark assignment as completed");
+                    markAssignmentCompleted(scanner);
                     break;
                 case "4":
                     System.out.println("View upcoming assignments");
@@ -107,6 +107,40 @@ public class Main {
                     + " | Course: " + assignment.getCourse()
                     + " | Due: " + assignment.getDueDate()
                     + " | Status: " + status);
+        }
+    }
+
+    private static void markAssignmentCompleted(Scanner scanner) {
+        if (assignments.isEmpty()) {
+            System.out.println("No assignments found.");
+            return;
+        }
+
+        viewAssignments();
+
+        System.out.print("Enter assignment number: ");
+
+        try {
+            int number = Integer.parseInt(scanner.nextLine().trim());
+
+            if (number < 1 || number > assignments.size()) {
+                System.out.println("Invalid assignment number.");
+                return;
+            }
+
+            // Display numbering starts at 1, but ArrayList indexes start at 0.
+            Assignment assignment = assignments.get(number - 1);
+
+            if (assignment.isCompleted()) {
+                System.out.println("Assignment is already completed.");
+                return;
+            }
+
+            assignment.markCompleted();
+            System.out.println("Assignment marked as completed!");
+
+        } catch (NumberFormatException e) {
+            System.out.println("Please enter a valid number.");
         }
     }
 }

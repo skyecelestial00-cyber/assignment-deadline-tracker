@@ -34,10 +34,10 @@ public class Main {
                     markAssignmentCompleted(scanner);
                     break;
                 case "4":
-                    System.out.println("View upcoming assignments");
+                    viewUpcomingAssignments();
                     break;
                 case "5":
-                    System.out.println("View overdue assignments");
+                    viewOverdueAssignments();
                     break;
                 case "6":
                     saveAssignments();
@@ -95,6 +95,7 @@ public class Main {
 
             saveAssignments();
             System.out.println("Assignment added successfully!");
+
         } catch (DateTimeParseException e) {
             System.out.println("Invalid date. Please use YYYY-MM-DD.");
         }
@@ -160,6 +161,62 @@ public class Main {
         }
     }
 
+    private static void viewUpcomingAssignments() {
+        LocalDate today = LocalDate.now();
+        LocalDate nextWeek = today.plusDays(7);
+        boolean found = false;
+
+        assignments.sort(Comparator.comparing(Assignment::getDueDate));
+
+        System.out.println("\n--- UPCOMING ASSIGNMENTS ---");
+
+        for (Assignment assignment : assignments) {
+            LocalDate dueDate = assignment.getDueDate();
+
+            // Include incomplete assignments due within the next seven days.
+            if (!assignment.isCompleted()
+                    && !dueDate.isBefore(today)
+                    && !dueDate.isAfter(nextWeek)) {
+
+                System.out.println(assignment.getName()
+                        + " | Course: " + assignment.getCourse()
+                        + " | Due: " + dueDate);
+
+                found = true;
+            }
+        }
+
+        if (!found) {
+            System.out.println("No upcoming assignments.");
+        }
+    }
+
+    private static void viewOverdueAssignments() {
+        LocalDate today = LocalDate.now();
+        boolean found = false;
+
+        assignments.sort(Comparator.comparing(Assignment::getDueDate));
+
+        System.out.println("\n--- OVERDUE ASSIGNMENTS ---");
+
+        for (Assignment assignment : assignments) {
+            // Completed assignments should never appear as overdue.
+            if (!assignment.isCompleted()
+                    && assignment.getDueDate().isBefore(today)) {
+
+                System.out.println(assignment.getName()
+                        + " | Course: " + assignment.getCourse()
+                        + " | Due: " + assignment.getDueDate());
+
+                found = true;
+            }
+        }
+
+        if (!found) {
+            System.out.println("No overdue assignments.");
+        }
+    }
+
     private static void saveAssignments() {
         // Rewrite the file to preserve the latest assignment statuses.
         try (PrintWriter writer = new PrintWriter(new FileWriter(FILE_NAME))) {
@@ -175,6 +232,7 @@ public class Main {
             if (writer.checkError()) {
                 System.out.println("Error writing assignment data.");
             }
+
         } catch (IOException e) {
             System.out.println("Error saving assignments: " + e.getMessage());
         }
@@ -183,7 +241,7 @@ public class Main {
     private static void loadAssignments() {
         File file = new File(FILE_NAME);
 
-        // A missing file is normal when the program runs for the first time.
+        // A missing file is normal on the first run.
         if (!file.exists()) {
             return;
         }
@@ -221,6 +279,7 @@ public class Main {
                     System.out.println("Skipping assignment with invalid date.");
                 }
             }
+
         } catch (IOException e) {
             System.out.println("Error loading assignments: " + e.getMessage());
         }

@@ -1,6 +1,7 @@
 
 import java.util.Scanner;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
@@ -20,7 +21,7 @@ public class Main {
                     addAssignment(scanner);
                     break;
                 case "2":
-                    System.out.println("View assignments");
+                    viewAssignments();
                     break;
                 case "3":
                     System.out.println("Mark assignment as completed");
@@ -81,6 +82,31 @@ public class Main {
             System.out.println("Assignment added successfully!");
         } catch (DateTimeParseException e) {
             System.out.println("Invalid date. Please use YYYY-MM-DD.");
+        }
+    }
+
+    private static void viewAssignments() {
+        if (assignments.isEmpty()) {
+            System.out.println("No assignments found.");
+            return;
+        }
+
+        // Show the nearest deadlines first.
+        assignments.sort(Comparator.comparing(Assignment::getDueDate));
+
+        System.out.println("\n--- ALL ASSIGNMENTS ---");
+
+        for (int i = 0; i < assignments.size(); i++) {
+            Assignment assignment = assignments.get(i);
+
+            String status = assignment.isCompleted()
+                    ? "Completed" : "Pending";
+
+            System.out.println((i + 1) + ". "
+                    + assignment.getName()
+                    + " | Course: " + assignment.getCourse()
+                    + " | Due: " + assignment.getDueDate()
+                    + " | Status: " + status);
         }
     }
 }

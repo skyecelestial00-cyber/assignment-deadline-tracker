@@ -21,7 +21,7 @@ public class Main {
 
         while (running) {
             displayMenu();
-            String choice = scanner.nextLine();
+            String choice = scanner.nextLine().trim();
 
             switch (choice) {
                 case "1":
@@ -40,6 +40,12 @@ public class Main {
                     viewOverdueAssignments();
                     break;
                 case "6":
+                    filterByCourse(scanner);
+                    break;
+                case "7":
+                    filterByStatus(scanner);
+                    break;
+                case "8":
                     saveAssignments();
                     running = false;
                     System.out.println("Goodbye!");
@@ -63,7 +69,9 @@ public class Main {
         System.out.println("3. Mark assignment as completed");
         System.out.println("4. View upcoming assignments");
         System.out.println("5. View overdue assignments");
-        System.out.println("6. Exit");
+        System.out.println("6. Filter assignments by course");
+        System.out.println("7. Filter assignments by status");
+        System.out.println("8. Exit");
         System.out.print("Enter your choice: ");
     }
 
@@ -91,9 +99,10 @@ public class Main {
         try {
             LocalDate dueDate = LocalDate.parse(dateInput);
             Assignment assignment = new Assignment(name, course, dueDate);
-            assignments.add(assignment);
 
+            assignments.add(assignment);
             saveAssignments();
+
             System.out.println("Assignment added successfully!");
 
         } catch (DateTimeParseException e) {
@@ -113,16 +122,8 @@ public class Main {
         System.out.println("\n--- ALL ASSIGNMENTS ---");
 
         for (int i = 0; i < assignments.size(); i++) {
-            Assignment assignment = assignments.get(i);
-
-            String status = assignment.isCompleted()
-                    ? "Completed" : "Pending";
-
-            System.out.println((i + 1) + ". "
-                    + assignment.getName()
-                    + " | Course: " + assignment.getCourse()
-                    + " | Due: " + assignment.getDueDate()
-                    + " | Status: " + status);
+            System.out.print((i + 1) + ". ");
+            printAssignment(assignments.get(i));
         }
     }
 
@@ -173,15 +174,12 @@ public class Main {
         for (Assignment assignment : assignments) {
             LocalDate dueDate = assignment.getDueDate();
 
-            // Include incomplete assignments due within the next seven days.
+            // Include incomplete assignments due today through next week.
             if (!assignment.isCompleted()
                     && !dueDate.isBefore(today)
                     && !dueDate.isAfter(nextWeek)) {
 
-                System.out.println(assignment.getName()
-                        + " | Course: " + assignment.getCourse()
-                        + " | Due: " + dueDate);
-
+                printAssignment(assignment);
                 found = true;
             }
         }
@@ -204,10 +202,7 @@ public class Main {
             if (!assignment.isCompleted()
                     && assignment.getDueDate().isBefore(today)) {
 
-                System.out.println(assignment.getName()
-                        + " | Course: " + assignment.getCourse()
-                        + " | Due: " + assignment.getDueDate());
-
+                printAssignment(assignment);
                 found = true;
             }
         }
@@ -215,6 +210,75 @@ public class Main {
         if (!found) {
             System.out.println("No overdue assignments.");
         }
+    }
+
+    private static void filterByCourse(Scanner scanner) {
+        System.out.print("Enter course name: ");
+        String course = scanner.nextLine().trim();
+        boolean found = false;
+
+        if (course.isEmpty()) {
+            System.out.println("Course name cannot be empty.");
+            return;
+        }
+
+        assignments.sort(Comparator.comparing(Assignment::getDueDate));
+
+        System.out.println("\n--- ASSIGNMENTS FOR " + course + " ---");
+
+        for (Assignment assignment : assignments) {
+            // Ignore capitalization differences in course names.
+            if (assignment.getCourse().equalsIgnoreCase(course)) {
+                printAssignment(assignment);
+                found = true;
+            }
+        }
+
+        if (!found) {
+            System.out.println("No assignments found for this course.");
+        }
+    }
+
+    private static void filterByStatus(Scanner scanner) {
+        System.out.println("1. Pending assignments");
+        System.out.println("2. Completed assignments");
+        System.out.print("Enter your choice: ");
+
+        String choice = scanner.nextLine().trim();
+
+        if (!choice.equals("1") && !choice.equals("2")) {
+            System.out.println("Invalid choice.");
+            return;
+        }
+
+        boolean completed = choice.equals("2");
+        boolean found = false;
+
+        assignments.sort(Comparator.comparing(Assignment::getDueDate));
+
+        System.out.println("\n--- FILTERED ASSIGNMENTS ---");
+
+        for (Assignment assignment : assignments) {
+            if (assignment.isCompleted() == completed) {
+                printAssignment(assignment);
+                found = true;
+            }
+        }
+
+        if (!found) {
+            System.out.println("No matching assignments found.");
+        }
+    }
+
+    private static void printAssignment(Assignment assignment) {
+        // Reuse the same display format across all assignment views.
+        String status = assignment.isCompleted()
+                ? "Completed" : "Pending";
+
+        System.out.println(assignment.getName()
+                + " | Course: " + assignment.getCourse()
+                + " | Due: " + assignment.getDueDate()
+                + " | Status: " + status);
     }
 
     private static void saveAssignments() {

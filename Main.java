@@ -4,13 +4,20 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.PrintWriter;
+import java.io.IOException;
 
 public class Main {
     private static final ArrayList<Assignment> assignments = new ArrayList<>();
+    private static final String FILE_NAME = "assignments.txt";
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         boolean running = true;
+
+        loadAssignments();
 
         while (running) {
             displayMenu();
@@ -33,6 +40,7 @@ public class Main {
                     System.out.println("View overdue assignments");
                     break;
                 case "6":
+                    saveAssignments();
                     running = false;
                     System.out.println("Goodbye!");
                     break;
@@ -71,6 +79,12 @@ public class Main {
             return;
         }
 
+        // Pipes are reserved as separators in the storage file.
+        if (name.contains("|") || course.contains("|")) {
+            System.out.println("Names cannot contain the | character.");
+            return;
+        }
+
         System.out.print("Enter due date (YYYY-MM-DD): ");
         String dateInput = scanner.nextLine().trim();
 
@@ -79,6 +93,7 @@ public class Main {
             Assignment assignment = new Assignment(name, course, dueDate);
             assignments.add(assignment);
 
+            saveAssignments();
             System.out.println("Assignment added successfully!");
         } catch (DateTimeParseException e) {
             System.out.println("Invalid date. Please use YYYY-MM-DD.");
@@ -117,7 +132,6 @@ public class Main {
         }
 
         viewAssignments();
-
         System.out.print("Enter assignment number: ");
 
         try {
@@ -128,7 +142,7 @@ public class Main {
                 return;
             }
 
-            // Display numbering starts at 1, but ArrayList indexes start at 0.
+            // Display numbering starts at 1, but indexes start at 0.
             Assignment assignment = assignments.get(number - 1);
 
             if (assignment.isCompleted()) {
@@ -137,10 +151,78 @@ public class Main {
             }
 
             assignment.markCompleted();
+            saveAssignments();
+
             System.out.println("Assignment marked as completed!");
 
         } catch (NumberFormatException e) {
             System.out.println("Please enter a valid number.");
+        }
+    }
+
+    private static void saveAssignments() {
+        // Rewrite the file to preserve the latest assignment statuses.
+        try (PrintWriter writer = new PrintWriter(new FileWriter(FILE_NAME))) {
+            for (Assignment assignment : assignments) {
+                writer.println(
+                        assignment.getName() + "|"
+                        + assignment.getCourse() + "|"
+                        + assignment.getDueDate() + "|"
+                        + assignment.isCompleted()
+                );
+            }
+
+            if (writer.checkError()) {
+                System.out.println("Error writing assignment data.");
+            }
+        } catch (IOException e) {
+            System.out.println("Error saving assignments: " + e.getMessage());
+        }
+    }
+
+    private static void loadAssignments() {
+        File file = new File(FILE_NAME);
+
+        // A missing file is normal when the program runs for the first time.
+        if (!file.exists()) {
+            return;
+        }
+
+        try (Scanner reader = new Scanner(file)) {
+            while (reader.hasNextLine()) {
+                String line = reader.nextLine();
+                String[] parts = line.split("\\|", -1);
+
+                if (parts.length != 4) {
+                    System.out.println("Skipping invalid assignment record.");
+                    continue;
+                }
+
+                try {
+                    String name = parts[0];
+                    String course = parts[1];
+                    LocalDate dueDate = LocalDate.parse(parts[2]);
+
+                    if (!parts[3].equals("true")
+                            && !parts[3].equals("false")) {
+                        System.out.println("Skipping invalid completion status.");
+                        continue;
+                    }
+
+                    Assignment assignment = new Assignment(name, course, dueDate);
+
+                    if (Boolean.parseBoolean(parts[3])) {
+                        assignment.markCompleted();
+                    }
+
+                    assignments.add(assignment);
+
+                } catch (DateTimeParseException e) {
+                    System.out.println("Skipping assignment with invalid date.");
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("Error loading assignments: " + e.getMessage());
         }
     }
 }

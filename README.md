@@ -189,9 +189,11 @@ Assignment filtering was developed on a separate feature branch.
 - Course filtering requires an exact course name but ignores capitalization.
 - File storage is not protected against interrupted writes.
 
+
 ## Demo
 
-Video walkthrough: Coming soon.
+[Watch the video walkthrough on YouTube](https://youtu.be/zFMHhG61XoY)
+
 
 ## Author
 

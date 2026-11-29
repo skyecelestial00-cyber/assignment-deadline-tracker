@@ -153,13 +153,6 @@ Homework 8 | Course: MA162 | Due: 2026-12-01 | Status: Pending
 - [x] Save and load assignment data.
 - [x] Display upcoming and overdue assignments.
 
-### Schedule — V2.0+
-
-- [x] Filter assignments by course or completion status.
-- [ ] Add priority levels (high, medium, low).
-- [ ] Generate weekly summaries of completed and pending assignments.
-
-The filtering feature was developed on a separate Git branch before being merged into main.
 
 ## Known Limitations
 
@@ -168,9 +161,6 @@ The filtering feature was developed on a separate Git branch before being merged
 - Course filtering requires an exact course name but ignores capitalization.
 - File storage is not protected against interrupted writes.
 
-## Demo
-
-Video walkthrough: Coming soon.
 
 ## Author
 
